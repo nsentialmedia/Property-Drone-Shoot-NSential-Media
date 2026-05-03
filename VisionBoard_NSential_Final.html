@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>NSential Media — Property Video Vision Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#C0392B; --red2:#E74C3C; --redglow:rgba(192,57,43,0.15);
+  --cream:#F5EFE0; --cream2:#E8DCC8; --cream3:#C4B49A;
+  --black:#0A0A0A; --card:#181410; --warm:#221A12;
+  --border:#332818; --mid:#3A2E20; --grey:#7A7060; --white:#fff;
+  --fd:'Bebas Neue',sans-serif;
+  --fs:'Cormorant Garamond',serif;
+  --fb:'DM Sans',sans-serif;
+}
+html{background:#030303}
+body{font-family:var(--fb);background:#030303;color:var(--cream);-webkit-font-smoothing:antialiased}
+
+/* ══ PAGE SHELL ══════════════════════════════════════════ */
+.page{
+  position:relative;width:794px;
+  margin:0 auto;overflow:hidden;
+  /* NO min-height — let content size naturally */
+}
+/* grain overlay */
+.page::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:300;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  background-size:300px;opacity:.5;
+}
+
+/* ══ SHARED BITS ═════════════════════════════════════════ */
+.sidebar{position:absolute;left:0;top:0;width:7px;height:100%;background:var(--red);z-index:50}
+
+.hbar{
+  position:relative;height:68px;background:var(--warm);
+  border-bottom:3px solid var(--red);
+  display:flex;align-items:center;z-index:20
+}
+.hbar-num{
+  width:62px;height:100%;background:var(--red);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-size:34px;color:#fff;letter-spacing:1px
+}
+.hbar-txt{padding:0 20px;flex:1}
+.hbar-txt h2{font-family:var(--fd);font-size:23px;letter-spacing:3px;color:var(--cream);line-height:1}
+.hbar-txt p{font-size:9px;color:var(--grey);margin-top:5px;letter-spacing:.5px}
+.hbar-badge{
+  margin-right:18px;background:var(--red);color:#fff;
+  font-size:7px;font-weight:700;letter-spacing:2px;padding:5px 12px;border-radius:3px
+}
+
+.pg-footer{
+  position:relative;height:28px;border-top:1px solid var(--mid);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;background:var(--black);z-index:20
+}
+.pg-footer span{font-size:7px;color:var(--grey);letter-spacing:.5px}
+.fdots{display:flex;gap:5px}
+.fdots i{display:block;width:5px;height:5px;border-radius:50%;background:var(--red)}
+
+/* ══════════════════════════════════════════════════════
+   ROAD TRACKING ANIMATION — between pages
+   ══════════════════════════════════════════════════════ */
+.road-divider{
+  width:794px;height:140px;margin:0 auto;
+  position:relative;overflow:hidden;
+  background:var(--black);
+}
+/* Road surface */
+.road-divider .road-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,var(--black) 0%,#0f0a06 40%,#141008 60%,var(--black) 100%);
+}
+/* Asphalt texture */
+.road-divider .road-surface{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:320px;height:60px;border-radius:4px;
+  background:linear-gradient(90deg,#1a1410,#222018,#1a1410);
+  border-top:2px solid #2a2018;border-bottom:2px solid #2a2018;
+}
+/* White dashed centre line — animated moving */
+.road-divider .road-dashes{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  width:320px;height:4px;
+  overflow:hidden;
+}
+.road-divider .road-dashes::before{
+  content:'';
+  position:absolute;top:0;left:-100%;
+  height:4px;width:400%;
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0px,transparent 28px,
+    rgba(192,57,43,0.9) 28px,rgba(192,57,43,0.9) 52px
+  );
+  animation:dashmove 1.2s linear infinite;
+}
+@keyframes dashmove{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(80px)}
+}
+/* Road side lines */
+.road-divider .road-edge-t,
+.road-divider .road-edge-b{
+  position:absolute;left:50%;transform:translateX(-50%);
+  width:320px;height:1px;background:rgba(192,57,43,0.3);
+}
+.road-divider .road-edge-t{top:calc(50% - 30px)}
+.road-divider .road-edge-b{top:calc(50% + 30px)}
+
+/* Moving car dot */
+.road-divider .car{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:18px;height:10px;border-radius:3px;
+  background:var(--red);box-shadow:0 0 12px rgba(192,57,43,0.8);
+  animation:carmove 3s linear infinite;
+}
+.road-divider .car::after{
+  content:'';position:absolute;right:-8px;top:2px;
+  width:8px;height:6px;border-radius:1px;
+  background:rgba(255,180,100,0.9);
+  box-shadow:0 0 8px rgba(255,200,80,0.8);
+}
+@keyframes carmove{
+  0%{left:-30px;opacity:0}
+  5%{opacity:1}
+  90%{opacity:1}
+  100%{left:810px;opacity:0}
+}
+/* second car offset */
+.road-divider .car2{
+  animation-delay:1.5s;background:#8B0000;top:calc(50% + 8px);
+  width:14px;height:8px;
+}
+.road-divider .car2::after{
+  right:-6px;width:6px;height:5px;background:rgba(255,160,60,0.8);
+}
+
+/* Label on road divider */
+.road-label{
+  position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);
+  background:rgba(10,6,2,0.88);
+  border:1px solid var(--red);
+  border-radius:20px;padding:7px 22px;
+  font-family:var(--fd);font-size:13px;letter-spacing:3px;
+  color:var(--cream);white-space:nowrap;
+  backdrop-filter:blur(4px);
+  z-index:10;
+}
+/* Perspective road lines left/right */
+.road-divider .persp-l,.road-divider .persp-r{
+  position:absolute;top:50%;width:200px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(192,57,43,0.25));
+}
+.road-divider .persp-l{right:calc(50% + 160px);transform:translateY(-1px) rotate(8deg);transform-origin:right center}
+.road-divider .persp-r{left:calc(50% + 160px);transform:translateY(-1px) rotate(-8deg);transform-origin:left center;background:linear-gradient(90deg,rgba(192,57,43,0.25),transparent)}
+
+/* Glow orbs on road divider */
+.road-divider .glow{
+  position:absolute;width:180px;height:80px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(192,57,43,0.12),transparent 70%);
+  top:50%;transform:translateY(-50%);pointer-events:none;
+}
+.road-divider .glow.gl{left:60px}
+.road-divider .glow.gr{right:60px}
+
+/* GPS pulse animation on road label */
+.road-label::before{
+  content:'📍';margin-right:6px;
+  display:inline-block;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.3);opacity:.7}
+}
+
+/* ══════════════════════════════════════════════════════
+   PAGE 1 — COVER
+   ══════════════════════════════════════════════════════ */
+.cover-photo{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(160deg,rgba(10,10,10,.65) 0%,rgba(10,10,10,.2) 40%,rgba(10,10,10,.1) 60%,rgba(10,10,10,.95) 100%),
+    url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1400&q=85') center/cover no-repeat;
+}
+.cover-topbar{
+  position:relative;z-index:20;height:66px;
+  background:rgba(8,5,2,.85);border-bottom:3px solid var(--red);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  backdrop-filter:blur(8px);
+}
+.ns-badge{
+  width:42px;height:42px;border-radius:50%;background:var(--red);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--fd);font-size:17px;color:#fff;
+  box-shadow:0 0 16px rgba(192,57,43,.5);
+}
+.brand-info h3{font-family:var(--fd);font-size:16px;letter-spacing:2px;color:var(--cream);line-height:1}
+.brand-info p{font-size:8px;color:var(--grey);margin-top:3px}
+.vb-tag{margin-left:auto;border:1px solid var(--cream3);color:var(--cream3);font-size:7px;font-weight:600;letter-spacing:2px;padding:5px 13px;border-radius:3px}
+
+.cover-content{position:relative;z-index:10;padding:56px 48px 0}
+.cover-eyebrow{
+  display:flex;align-items:center;gap:12px;
+  font-size:9px;letter-spacing:4px;color:var(--cream3);text-transform:uppercase;margin-bottom:18px
+}
+.cover-eyebrow::before{content:'';flex:0 0 36px;height:1px;background:var(--red)}
+
+.ct1{font-family:var(--fd);font-size:110px;letter-spacing:3px;color:var(--red);line-height:.85;display:block;text-shadow:0 0 60px rgba(192,57,43,.3)}
+.ct2{font-family:var(--fd);font-size:110px;letter-spacing:3px;color:var(--white);line-height:.85;display:block}
+.ct3{font-family:var(--fs);font-size:30px;font-weight:400;letter-spacing:10px;color:var(--cream2);display:block;margin-top:14px;font-style:italic}
+
+.cover-rule{width:460px;height:2px;margin:28px 0 24px;background:linear-gradient(90deg,var(--red),rgba(192,57,43,.3),transparent)}
+.cover-sub{font-size:11px;color:var(--grey);letter-spacing:2px;text-transform:uppercase}
+
+.cover-pills{
+  position:relative;z-index:10;display:flex;gap:10px;padding:28px 48px 0;flex-wrap:wrap
+}
+.cpill{
+  background:rgba(12,8,4,.78);border:1px solid rgba(192,57,43,.55);
+  border-radius:22px;padding:8px 18px;font-size:9.5px;color:var(--cream);
+  letter-spacing:.5px;backdrop-filter:blur(6px)
+}
+
+.cover-brief{
+  position:relative;z-index:10;
+  margin:24px 48px 0;
+  background:rgba(12,8,4,.82);border:1px solid var(--border);
+  border-left:4px solid var(--red);border-radius:9px;
+  padding:20px 22px 18px;backdrop-filter:blur(8px)
+}
+.cover-brief h4{font-family:var(--fd);font-size:14px;letter-spacing:2px;color:var(--red);margin-bottom:14px}
+.bi{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px}
+.bd{width:7px;height:7px;background:var(--red);border-radius:50%;flex-shrink:0;margin-top:5px}
+.bi span{font-size:10.5px;color:var(--cream2);line-height:1.5}
+
+.cover-bottom{height:30px;position:relative;z-index:10;background:rgba(8,5,2,.6)}
+.cover-bottom-bar{position:absolute;bottom:0;left:7px;right:0;height:5px;background:var(--red)}
+
+/* ══════════════════════════════════════════════════════
+   PAGE 2 — JOURNEY
+   ══════════════════════════════════════════════════════ */
+.p2-photo{
+  position:absolute;top:0;left:7px;right:0;height:100%;z-index:1;
+  background:
+    linear-gradient(180deg,rgba(10,10,10,.3) 0%,rgba(10,10,10,.55) 35%,rgba(10,10,10,.92) 70%,rgba(10,10,10,1) 100%),
+    url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1400&q=85') top center/cover no-repeat;
+}
+.p2-body{position:relative;z-index:10;padding:16px 22px 36px}
+
+/* Timeline */
+.tl-wrap{position:relative;margin:14px 0 16px}
+.tl-track{
+  position:absolute;top:114px;left:18px;right:18px;height:2px;
+  background:linear-gradient(90deg,var(--red) 50%,var(--mid) 50%);z-index:1
+}
+.tl-nodes{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:3;padding:0 8px}
+.tn{display:flex;flex-direction:column;align-items:center;width:112px}
+.tn.up .tc{order:1}.tn.up .td{order:2}.tn.up .tsp{order:3}
+.tn.dn .tsp2{order:1}.tn.dn .td{order:2}.tn.dn .tc{order:3}
+.tsp{height:8px}.tsp2{height:96px}
+
+.td{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--red);border:3px solid rgba(10,10,10,.9);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:11px;color:#fff;flex-shrink:0;z-index:4;
+  box-shadow:0 0 14px rgba(192,57,43,.5)
+}
+.tn.off .td{background:var(--mid);box-shadow:none}
+
+.tc{
+  width:100%;background:rgba(18,12,6,.88);
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  backdrop-filter:blur(6px)
+}
+.tc-h{background:var(--red);padding:9px 8px 7px;text-align:center}
+.tn.off .tc-h{background:var(--mid)}
+.tc-h strong{display:block;font-family:var(--fd);font-size:12px;letter-spacing:1px;color:#fff;line-height:1.2}
+.tc-t{background:var(--warm);padding:4px 6px;text-align:center;font-size:7.5px;color:var(--cream3);letter-spacing:.5px}
+.tc-b{padding:9px}
+.tc-b p{font-size:8.5px;color:var(--grey);line-height:1.6;text-align:center}
+
+.dur-badge{display:flex;justify-content:center;margin:14px 0 0}
+.dur-badge span{
+  background:var(--red);color:#fff;
+  font-size:11px;font-weight:600;letter-spacing:2px;
+  padding:9px 26px;border-radius:22px;
+  box-shadow:0 0 20px rgba(192,57,43,.35)
+}
+
+.vo-wrap{margin-top:20px}
+.sec-title{font-family:var(--fd);font-size:22px;letter-spacing:3px;color:var(--cream);margin-bottom:4px}
+.sec-sub{font-size:9px;color:var(--grey);margin-bottom:12px}
+.sec-rule{height:2px;background:linear-gradient(90deg,var(--red),transparent);margin-bottom:14px}
+
+.vo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vc{background:rgba(20,12,8,.85);border:1px solid var(--border);border-radius:9px;padding:16px 10px;text-align:center;backdrop-filter:blur(4px)}
+.vc.on{border-color:var(--red);box-shadow:0 0 16px rgba(192,57,43,.2)}
+.vc-icon{width:42px;height:42px;border-radius:50%;background:var(--mid);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:var(--fd);font-size:17px;color:#fff}
+.vc.on .vc-icon{background:var(--red);box-shadow:0 0 12px rgba(192,57,43,.4)}
+.vc h4{font-size:11px;font-weight:700;color:var(--cream)}
+.vc .vl{font-size:9px;color:var(--red);margin:3px 0 6px;font-weight:600}
+.vc p{font-size:8px;color:var(--grey);line-height:1.5}
+
+/* ══════════════════════════════════════════════════════
+   PAGE 3 — SHOOT
+   ══════════════════════════════════════════════════════ */
+.p3-body{position:relative;z-index:10;padding:16px 18px 36px}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.sc-head{position:relative;height:130px;overflow:hidden}
+.sc-photo{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform .3s}
+.sc-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,10,.25) 0%,rgba(10,10,10,.88) 100%)}
+.sc-head-txt{position:absolute;bottom:0;left:0;right:0;padding:12px 12px 10px}
+.sc-head-txt h3{font-family:var(--fd);font-size:17px;letter-spacing:2px;color:#fff;line-height:1}
+.sc-head-txt p{font-size:8px;color:var(--cream3);margin-top:3px}
+.sc-num{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;box-shadow:0 0 10px rgba(192,57,43,.5)}
+.sc-body{padding:10px}
+.si{display:flex;align-items:center;gap:8px;background:var(--warm);border-radius:5px;padding:7px 9px;margin-bottom:6px}
+.si-dot{width:6px;height:6px;background:var(--red);border-radius:50%;flex-shrink:0}
+.si span{font-size:8px;color:var(--cream2);line-height:1.3}
+
+.eq-bar{background:var(--warm);border:1px solid var(--red);border-left:4px solid var(--red);border-radius:8px;padding:14px 18px}
+.eq-bar h4{font-family:var(--fd);font-size:14px;letter-spacing:2px;color:var(--red);margin-bottom:10px}
+.eq-items{display:flex;gap:8px;flex-wrap:wrap}
+.eq-tag{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:5px 12px;font-size:8.5px;color:var(--cream2);display:flex;align-items:center;gap:6px}
+.eq-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--red);flex-shrink:0}
+.eq-note{font-size:8px;color:var(--grey);margin-top:8px}
+
+/* ══════════════════════════════════════════════════════
+   PAGE 4 — POST PRODUCTION
+   ══════════════════════════════════════════════════════ */
+.p4-photo{
+  position:absolute;top:0;left:7px;right:0;height:100%;z-index:1;
+  background:
+    linear-gradient(180deg,rgba(10,10,10,.4) 0%,rgba(10,10,10,.65) 30%,rgba(10,10,10,.95) 65%,rgba(10,10,10,1) 100%),
+    url('https://images.unsplash.com/photo-1560179707-f14e90ef3623?w=1400&q=85') center/cover no-repeat;
+}
+.p4-body{position:relative;z-index:10;padding:16px 22px 36px}
+
+.ag{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.ac{
+  background:rgba(22,16,10,.88);border:1px solid var(--border);
+  border-top:3px solid var(--red);border-radius:8px;
+  padding:16px 14px 14px;display:flex;gap:12px;align-items:flex-start;
+  backdrop-filter:blur(4px)
+}
+.ac-icon{font-size:26px;flex-shrink:0;line-height:1}
+.ac-txt h4{font-family:var(--fd);font-size:14px;letter-spacing:1px;color:var(--cream);margin-bottom:5px}
+.ac-txt p{font-size:9px;color:var(--grey);line-height:1.5}
+
+.gr-rule{height:2px;background:linear-gradient(90deg,var(--red),transparent);margin-bottom:14px}
+.gr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.gc{border-radius:8px;overflow:hidden;border:1px solid}
+.gc-sw{height:26px}
+.gc-info{background:rgba(18,12,8,.9);padding:9px;backdrop-filter:blur(4px)}
+.gc-info h4{font-size:10px;font-weight:700;margin-bottom:4px}
+.gc-info p{font-size:7.5px;color:var(--grey);line-height:1.4}
+
+.dv-bar{background:var(--warm);border:1px solid var(--red);border-left:4px solid var(--red);border-radius:8px;padding:14px 18px}
+.dv-bar h4{font-family:var(--fd);font-size:14px;letter-spacing:2px;color:var(--red);margin-bottom:10px}
+.dv-items{display:flex;gap:14px;flex-wrap:wrap}
+.dv-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--cream2)}
+.dv-item::before{content:'✓';color:var(--red);font-weight:700;font-size:12px}
+
+/* ══════════════════════════════════════════════════════
+   PAGE 5 — SUMMARY
+   ══════════════════════════════════════════════════════ */
+.p5-photo{
+  position:absolute;top:0;left:7px;right:0;height:100%;z-index:1;
+  background:
+    linear-gradient(180deg,rgba(10,10,10,.7) 0%,rgba(10,10,10,.55) 40%,rgba(10,10,10,.75) 70%,rgba(10,10,10,1) 100%),
+    url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1400&q=85') center/cover no-repeat;
+}
+.p5-body{position:relative;z-index:10;padding:14px 22px 36px}
+
+.s-table{margin-bottom:18px}
+.sr{display:flex;align-items:center;border-radius:5px;padding:9px 14px;margin-bottom:5px;gap:0}
+.sr:nth-child(odd){background:rgba(34,26,18,.85)}
+.sr:nth-child(even){background:rgba(24,16,12,.85)}
+.sr-dot{width:7px;height:7px;background:var(--red);border-radius:50%;flex-shrink:0;margin-right:12px}
+.sr-label{font-family:var(--fd);font-size:12px;letter-spacing:1px;color:var(--red);width:115px;flex-shrink:0}
+.sr-div{width:1px;background:var(--mid);align-self:stretch;margin-right:14px;flex-shrink:0}
+.sr-val{font-size:10px;color:var(--cream2);line-height:1.5}
+
+/* PRICING */
+.price-block{
+  display:flex;align-items:stretch;
+  background:rgba(18,12,8,.9);border:1px solid var(--red);
+  border-radius:10px;overflow:hidden;margin-bottom:16px;
+  box-shadow:0 0 30px rgba(192,57,43,.18);backdrop-filter:blur(6px)
+}
+.price-left{
+  background:var(--red);padding:24px 30px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:190px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--red),#8B0000)
+}
+.price-label{font-size:8px;letter-spacing:3px;color:rgba(255,255,255,.7);text-transform:uppercase;margin-bottom:7px}
+.price-amount{
+  font-family:var(--fd);font-size:62px;letter-spacing:1px;
+  color:#fff;line-height:1;display:flex;align-items:flex-start;gap:3px
+}
+.price-curr{font-family:var(--fd);font-size:26px;color:rgba(255,255,255,.85);margin-top:8px}
+.price-note{font-size:8px;color:rgba(255,255,255,.6);margin-top:6px;letter-spacing:1px;text-align:center}
+.price-right{padding:20px 24px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.price-right h4{font-family:var(--fd);font-size:16px;letter-spacing:2px;color:var(--cream);margin-bottom:4px}
+.price-includes{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px}
+.pi{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--cream2)}
+.pi::before{content:'✓';color:var(--red);font-weight:700;font-size:11px;flex-shrink:0}
+.price-validity{font-size:8px;color:var(--grey);border-top:1px solid var(--border);padding-top:9px;margin-top:4px}
+
+.why-box{
+  background:rgba(18,12,8,.88);border:1px solid var(--red);
+  border-left:4px solid var(--red);border-radius:9px;
+  padding:18px 20px;margin-bottom:18px;backdrop-filter:blur(4px)
+}
+.why-box h3{font-family:var(--fd);font-size:18px;letter-spacing:2px;color:var(--red);margin-bottom:12px}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.wi{display:flex;gap:8px;align-items:flex-start}
+.wi::before{content:'✦';color:var(--red);font-size:10px;flex-shrink:0;margin-top:2px}
+.wi span{font-size:9.5px;color:var(--cream2);line-height:1.5}
+
+.cta{
+  background:linear-gradient(135deg,var(--red),#8B0000);
+  padding:22px 26px 18px;text-align:center;border-radius:9px;
+  box-shadow:0 0 40px rgba(192,57,43,.25)
+}
+.cta h2{font-family:var(--fd);font-size:24px;letter-spacing:3px;color:#fff;margin-bottom:7px}
+.cta p{font-size:10.5px;color:rgba(255,255,255,.75);margin-bottom:5px}
+.cta .tl{font-family:var(--fs);font-size:15px;font-style:italic;color:var(--cream2);margin-top:9px}
+
+@media print{body{background:#fff}.page{margin:0;page-break-after:always}.road-divider{display:none}}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#111}
+::-webkit-scrollbar-thumb{background:var(--red);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 1 — COVER
+     ══════════════════════════════════════════════════════ -->
+<div class="page" id="p1">
+  <div class="sidebar"></div>
+  <!-- DRONE BG PHOTO — full bleed tall building aerial -->
+  <div class="cover-photo"></div>
+
+  <!-- Decorative CSS circles — separate, editable -->
+  <div style="position:absolute;width:360px;height:360px;border-radius:50%;border:1px solid rgba(192,57,43,.18);top:160px;right:50px;z-index:2;pointer-events:none"></div>
+  <div style="position:absolute;width:220px;height:220px;border-radius:50%;border:1px solid rgba(192,57,43,.12);top:240px;right:130px;z-index:2;pointer-events:none"></div>
+  <div style="position:absolute;width:90px;height:90px;border-radius:50%;background:rgba(192,57,43,.07);top:320px;right:205px;z-index:2;pointer-events:none"></div>
+
+  <div class="cover-topbar">
+    <div class="ns-badge">NS</div>
+    <div class="brand-info">
+      <h3>NSential Media</h3>
+      <p>Your Brand. Our Essential Touch.</p>
+    </div>
+    <div class="vb-tag">VISION BOARD · 2025</div>
+  </div>
+
+  <div class="cover-content">
+    <div class="cover-eyebrow">Property · Location Reveal · Patna</div>
+    <span class="ct1">CINEMATIC</span>
+    <span class="ct2">VIDEO</span>
+    <span class="ct3">Vision Board</span>
+    <div class="cover-rule"></div>
+    <p class="cover-sub">Airport to Doorstep &nbsp;·&nbsp; Drone Aerial &nbsp;·&nbsp; Landmark Reveal &nbsp;·&nbsp; Pro Edit</p>
+  </div>
+
+  <div class="cover-pills">
+    <div class="cpill">📍 Location Reveal</div>
+    <div class="cpill">🚁 Drone Aerial</div>
+    <div class="cpill">🎬 Pro Animation</div>
+    <div class="cpill">🎙 Voiceover</div>
+  </div>
+
+  <div class="cover-brief">
+    <h4>CLIENT BRIEF</h4>
+    <div class="bi"><div class="bd"></div><span>Location reveal from Airport &amp; Railway Station to the property</span></div>
+    <div class="bi"><div class="bd"></div><span>Prime location callouts with distances — hospitals, malls, key landmarks</span></div>
+    <div class="bi"><div class="bd"></div><span>Professional drone aerial cinematography of the property &amp; surroundings</span></div>
+    <div class="bi"><div class="bd"></div><span>Pro editing with animations, transitions &amp; motion graphics</span></div>
+    <div class="bi"><div class="bd"></div><span>Voiceover: Male / Female &nbsp;×&nbsp; English / Hindi (client's choice)</span></div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-bottom-bar"></div>
+  </div>
+
+  <div class="pg-footer">
+    <span>CONFIDENTIAL — NSential Media — Prepared for Client Review</span>
+    <div class="fdots"><i></i><i></i><i></i></div>
+    <span>Page 1 of 5</span>
+  </div>
+</div>
+
+
+<!-- ══ ROAD TRACKING ANIMATION — PAGE 1 → 2 ══════════════ -->
+<div class="road-divider">
+  <div class="road-bg"></div>
+  <div class="glow gl"></div>
+  <div class="glow gr"></div>
+  <div class="persp-l"></div>
+  <div class="persp-r"></div>
+  <div class="road-surface"></div>
+  <div class="road-edge-t"></div>
+  <div class="road-edge-b"></div>
+  <div class="road-dashes"></div>
+  <div class="car"></div>
+  <div class="car car2"></div>
+  <div class="road-label">JOURNEY BEGINS</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 2 — CINEMATIC JOURNEY
+     ══════════════════════════════════════════════════════ -->
+<div class="page" id="p2">
+  <div class="sidebar"></div>
+  <!-- DRONE BG — city aerial -->
+  <div class="p2-photo"></div>
+
+  <div class="hbar">
+    <div class="hbar-num">02</div>
+    <div class="hbar-txt"><h2>THE CINEMATIC JOURNEY</h2><p>How your video flows — start to finish</p></div>
+    <div class="hbar-badge">NSential Media</div>
+  </div>
+
+  <div class="p2-body">
+    <div class="tl-wrap">
+      <div class="tl-track"></div>
+      <div class="tl-nodes">
+
+        <div class="tn up">
+          <div class="tc">
+            <div class="tc-h"><strong>INTRO HOOK</strong></div>
+            <div class="tc-t">0:00 – 0:15</div>
+            <div class="tc-b"><p>Title card<br>Brand reveal<br>Music drop</p></div>
+          </div>
+          <div class="td">1</div><div class="tsp"></div>
+        </div>
+
+        <div class="tn dn off">
+          <div class="tsp2"></div>
+          <div class="td">2</div>
+          <div class="tc">
+            <div class="tc-h"><strong>AIRPORT ROUTE</strong></div>
+            <div class="tc-t">0:15 – 1:00</div>
+            <div class="tc-b"><p>Airport facade<br>Road journey<br>Milestone boards</p></div>
+          </div>
+        </div>
+
+        <div class="tn up off">
+          <div class="tc">
+            <div class="tc-h"><strong>LANDMARK SHOTS</strong></div>
+            <div class="tc-t">1:00 – 2:00</div>
+            <div class="tc-b"><p>PMCH, Big Bazaar<br>Schools &amp; markets<br>Dist. overlays</p></div>
+          </div>
+          <div class="td">3</div><div class="tsp"></div>
+        </div>
+
+        <div class="tn dn off">
+          <div class="tsp2"></div>
+          <div class="td">4</div>
+          <div class="tc">
+            <div class="tc-h"><strong>RAILWAY ROUTE</strong></div>
+            <div class="tc-t">2:00 – 2:45</div>
+            <div class="tc-b"><p>Patna Junction<br>Rajendra Nagar<br>City streets</p></div>
+          </div>
+        </div>
+
+        <div class="tn up off">
+          <div class="tc">
+            <div class="tc-h"><strong>DRONE REVEAL</strong></div>
+            <div class="tc-t">2:45 – 3:30</div>
+            <div class="tc-b"><p>Top-down reveal<br>360° arc<br>Golden hour</p></div>
+          </div>
+          <div class="td">5</div><div class="tsp"></div>
+        </div>
+
+        <div class="tn dn off">
+          <div class="tsp2"></div>
+          <div class="td">6</div>
+          <div class="tc">
+            <div class="tc-h"><strong>OUTRO + CTA</strong></div>
+            <div class="tc-t">3:30 – 4:00</div>
+            <div class="tc-b"><p>Logo lock-up<br>Contact card<br>Call-to-action</p></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="dur-badge"><span>TOTAL DURATION &nbsp;≈&nbsp; 4 MINUTES</span></div>
+
+    <div class="vo-wrap">
+      <div class="sec-title">VOICEOVER OPTIONS</div>
+      <div class="sec-sub">Client selects one before final render</div>
+      <div class="sec-rule"></div>
+      <div class="vo-grid">
+        <div class="vc on">
+          <div class="vc-icon">M</div>
+          <h4>MALE</h4><div class="vl">English</div>
+          <p>Professional &amp;<br>authoritative</p>
+        </div>
+        <div class="vc">
+          <div class="vc-icon">F</div>
+          <h4>FEMALE</h4><div class="vl">English</div>
+          <p>Warm &amp;<br>aspirational</p>
+        </div>
+        <div class="vc">
+          <div class="vc-icon">M</div>
+          <h4>MALE</h4><div class="vl">Hindi</div>
+          <p>Relatable for<br>Patna audience</p>
+        </div>
+        <div class="vc">
+          <div class="vc-icon">F</div>
+          <h4>FEMALE</h4><div class="vl">Hindi</div>
+          <p>Friendly &amp;<br>inviting tone</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-footer">
+    <span>NSential Media — Your Brand. Our Essential Touch.</span>
+    <div class="fdots"><i></i><i></i><i></i></div>
+    <span>Page 2 of 5</span>
+  </div>
+</div>
+
+
+<!-- ══ ROAD TRACKING ANIMATION — PAGE 2 → 3 ══════════════ -->
+<div class="road-divider">
+  <div class="road-bg"></div>
+  <div class="glow gl"></div>
+  <div class="glow gr"></div>
+  <div class="persp-l"></div>
+  <div class="persp-r"></div>
+  <div class="road-surface"></div>
+  <div class="road-edge-t"></div>
+  <div class="road-edge-b"></div>
+  <div class="road-dashes"></div>
+  <div class="car"></div>
+  <div class="car car2"></div>
+  <div class="road-label">AIRPORT → PROPERTY</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 3 — SHOOT BREAKDOWN
+     ══════════════════════════════════════════════════════ -->
+<div class="page" id="p3">
+  <div class="sidebar"></div>
+  <div class="hbar">
+    <div class="hbar-num">03</div>
+    <div class="hbar-txt"><h2>SHOOT BREAKDOWN</h2><p>Every scene — planned and purposeful</p></div>
+    <div class="hbar-badge">NSential Media</div>
+  </div>
+  <div class="p3-body">
+    <div class="sg">
+
+      <!-- Col 1 — Airport/road aerial -->
+      <div class="sc">
+        <div class="sc-head">
+          <div class="sc-photo" style="background-image:url('https://images.unsplash.com/photo-1596701062351-8ac031a0a977?w=900&q=85')"></div>
+          <div class="sc-overlay"></div>
+          <div class="sc-num">01</div>
+          <div class="sc-head-txt">
+            <h3>LOCATION REVEAL</h3>
+            <p>Airport &amp; Railway Station</p>
+          </div>
+        </div>
+        <div class="sc-body">
+          <div class="si"><div class="si-dot"></div><span>Wide establishing — Airport facade</span></div>
+          <div class="si"><div class="si-dot"></div><span>Car POV road journey footage</span></div>
+          <div class="si"><div class="si-dot"></div><span>Key road signboards &amp; milestones</span></div>
+          <div class="si"><div class="si-dot"></div><span>Arriving at property main gate</span></div>
+          <div class="si"><div class="si-dot"></div><span>Railway station exterior reveal</span></div>
+          <div class="si"><div class="si-dot"></div><span>Route through Patna city streets</span></div>
+        </div>
+      </div>
+
+      <!-- Col 2 — City aerial/map -->
+      <div class="sc">
+        <div class="sc-head">
+          <div class="sc-photo" style="background-image:url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&q=85')"></div>
+          <div class="sc-overlay"></div>
+          <div class="sc-num">02</div>
+          <div class="sc-head-txt">
+            <h3>PRIME LOCATION</h3>
+            <p>Landmark Proximity Shots</p>
+          </div>
+        </div>
+        <div class="sc-body">
+          <div class="si"><div class="si-dot"></div><span>PMCH — Patna Medical College</span></div>
+          <div class="si"><div class="si-dot"></div><span>Big Bazaar / nearest major mall</span></div>
+          <div class="si"><div class="si-dot"></div><span>Patna Junction connectivity</span></div>
+          <div class="si"><div class="si-dot"></div><span>Schools &amp; educational hubs</span></div>
+          <div class="si"><div class="si-dot"></div><span>Distance overlay callouts (km)</span></div>
+          <div class="si"><div class="si-dot"></div><span>Aerial locality map overview</span></div>
+        </div>
+      </div>
+
+      <!-- Col 3 — Tall building drone -->
+      <div class="sc">
+        <div class="sc-head">
+          <div class="sc-photo" style="background-image:url('https://images.unsplash.com/photo-1486325212027-8081e485255e?w=900&q=85')"></div>
+          <div class="sc-overlay"></div>
+          <div class="sc-num">03</div>
+          <div class="sc-head-txt">
+            <h3>DRONE AERIAL</h3>
+            <p>Cinematic Aerial Shots</p>
+          </div>
+        </div>
+        <div class="sc-body">
+          <div class="si"><div class="si-dot"></div><span>Bird's eye top-down reveal</span></div>
+          <div class="si"><div class="si-dot"></div><span>360° arc around the property</span></div>
+          <div class="si"><div class="si-dot"></div><span>Ascending reveal from street level</span></div>
+          <div class="si"><div class="si-dot"></div><span>Neighbourhood density overview</span></div>
+          <div class="si"><div class="si-dot"></div><span>Golden hour / magic hour aerial</span></div>
+          <div class="si"><div class="si-dot"></div><span>Final swooping landing approach</span></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="eq-bar">
+      <h4>EQUIPMENT USED</h4>
+      <div class="eq-items">
+        <div class="eq-tag">DJI 4K Drone</div>
+        <div class="eq-tag">DSLR / Mirrorless Camera</div>
+        <div class="eq-tag">Gimbal Stabiliser</div>
+        <div class="eq-tag">Studio Mic Rig</div>
+        <div class="eq-tag">Colour Grading Suite</div>
+      </div>
+      <p class="eq-note">SHOOT DAYS: 1–2 Days &nbsp;|&nbsp; Day 1: Ground &amp; Travel Shots &nbsp;·&nbsp; Day 2: Drone &amp; Aerial Footage</p>
+    </div>
+  </div>
+  <div class="pg-footer">
+    <span>NSential Media — Your Brand. Our Essential Touch.</span>
+    <div class="fdots"><i></i><i></i><i></i></div>
+    <span>Page 3 of 5</span>
+  </div>
+</div>
+
+
+<!-- ══ ROAD TRACKING ANIMATION — PAGE 3 → 4 ══════════════ -->
+<div class="road-divider">
+  <div class="road-bg"></div>
+  <div class="glow gl"></div>
+  <div class="glow gr"></div>
+  <div class="persp-l"></div>
+  <div class="persp-r"></div>
+  <div class="road-surface"></div>
+  <div class="road-edge-t"></div>
+  <div class="road-edge-b"></div>
+  <div class="road-dashes"></div>
+  <div class="car"></div>
+  <div class="car car2"></div>
+  <div class="road-label">PATNA JUNCTION → PROPERTY</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 4 — POST PRODUCTION
+     ══════════════════════════════════════════════════════ -->
+<div class="page" id="p4">
+  <div class="sidebar"></div>
+  <!-- DRONE BG — building aerial -->
+  <div class="p4-photo"></div>
+
+  <div class="hbar">
+    <div class="hbar-num">04</div>
+    <div class="hbar-txt"><h2>POST PRODUCTION &amp; ANIMATIONS</h2><p>Every frame polished — every transition purposeful</p></div>
+    <div class="hbar-badge">NSential Media</div>
+  </div>
+
+  <div class="p4-body">
+    <div class="sec-title" style="margin-bottom:6px">ANIMATION PACKAGE</div>
+    <div class="gr-rule"></div>
+    <div class="ag">
+      <div class="ac"><div class="ac-icon">📍</div><div class="ac-txt"><h4>DISTANCE BADGES</h4><p>Animated km/min callout overlays on each landmark</p></div></div>
+      <div class="ac"><div class="ac-icon">✦</div><div class="ac-txt"><h4>TITLE KINETICS</h4><p>Bold letter reveals with cinematic timing &amp; easing</p></div></div>
+      <div class="ac"><div class="ac-icon">🗺</div><div class="ac-txt"><h4>ROUTE ANIMATION</h4><p>Map path tracing from landmark to property</p></div></div>
+      <div class="ac"><div class="ac-icon">🚁</div><div class="ac-txt"><h4>DRONE CUTS</h4><p>Smooth aerial transitions with motion blur &amp; speed ramp</p></div></div>
+      <div class="ac"><div class="ac-icon">★</div><div class="ac-txt"><h4>LOGO REVEAL</h4><p>Brand identity splash with particle effect</p></div></div>
+      <div class="ac"><div class="ac-icon">▬</div><div class="ac-txt"><h4>LOWER THIRDS</h4><p>Property name, phone &amp; address animated bars</p></div></div>
+    </div>
+
+    <div class="sec-title" style="margin-bottom:6px">COLOUR GRADING STYLE</div>
+    <div class="gr-rule"></div>
+    <div class="gr-grid">
+      <div class="gc" style="border-color:#C9882A">
+        <div class="gc-sw" style="background:linear-gradient(90deg,#8B5A00,#C9882A,#E8B458)"></div>
+        <div class="gc-info"><h4 style="color:#C9882A">CINEMATIC WARM</h4><p>Luxury golden tones<br>for premium feel</p></div>
+      </div>
+      <div class="gc" style="border-color:#4A7AB5">
+        <div class="gc-sw" style="background:linear-gradient(90deg,#1A3A60,#4A7AB5,#6B9ED4)"></div>
+        <div class="gc-info"><h4 style="color:#4A7AB5">COOL PREMIUM</h4><p>Clean cool grade<br>for modern look</p></div>
+      </div>
+      <div class="gc" style="border-color:#5BA55B">
+        <div class="gc-sw" style="background:linear-gradient(90deg,#1A4A1A,#5BA55B,#82C982)"></div>
+        <div class="gc-info"><h4 style="color:#5BA55B">NATURAL VIVID</h4><p>Bright &amp; vibrant<br>for energy</p></div>
+      </div>
+      <div class="gc" style="border-color:#C0392B">
+        <div class="gc-sw" style="background:linear-gradient(90deg,#2A0000,#8B0000,#C0392B)"></div>
+        <div class="gc-info"><h4 style="color:#C0392B">DRAMATIC DARK</h4><p>High contrast<br>film-noir style</p></div>
+      </div>
+    </div>
+
+    <div class="dv-bar">
+      <h4>FINAL DELIVERABLES</h4>
+      <div class="dv-items">
+        <div class="dv-item">MP4 4K Master</div>
+        <div class="dv-item">Instagram Reel Cut</div>
+        <div class="dv-item">YouTube Version</div>
+        <div class="dv-item">WhatsApp Optimised</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg-footer">
+    <span>NSential Media — Your Brand. Our Essential Touch.</span>
+    <div class="fdots"><i></i><i></i><i></i></div>
+    <span>Page 4 of 5</span>
+  </div>
+</div>
+
+
+<!-- ══ ROAD TRACKING ANIMATION — PAGE 4 → 5 ══════════════ -->
+<div class="road-divider">
+  <div class="road-bg"></div>
+  <div class="glow gl"></div>
+  <div class="glow gr"></div>
+  <div class="persp-l"></div>
+  <div class="persp-r"></div>
+  <div class="road-surface"></div>
+  <div class="road-edge-t"></div>
+  <div class="road-edge-b"></div>
+  <div class="road-dashes"></div>
+  <div class="car"></div>
+  <div class="car car2"></div>
+  <div class="road-label">ARRIVING AT YOUR PROPERTY</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE 5 — SUMMARY + PRICING
+     ══════════════════════════════════════════════════════ -->
+<div class="page" id="p5">
+  <div class="sidebar"></div>
+  <!-- DRONE BG — city skyline aerial -->
+  <div class="p5-photo"></div>
+
+  <div class="hbar">
+    <div class="hbar-num">05</div>
+    <div class="hbar-txt"><h2>OVERVIEW SUMMARY</h2><p>Your complete video package at a glance</p></div>
+    <div class="hbar-badge">NSential Media</div>
+  </div>
+
+  <div class="p5-body">
+    <div class="s-table">
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">VIDEO TYPE</div><div class="sr-div"></div><div class="sr-val">Property Location Reveal Video</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">LOCATIONS</div><div class="sr-div"></div><div class="sr-val">Jay Prakash Narayan Airport &nbsp;+&nbsp; Patna Junction / Rajendra Nagar</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">LANDMARKS</div><div class="sr-div"></div><div class="sr-val">PMCH, Big Bazaar, Schools, Markets — with distance overlays</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">DRONE WORK</div><div class="sr-div"></div><div class="sr-val">4K Aerial, 360° arc, top-down reveal, golden hour shots</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">VOICEOVER</div><div class="sr-div"></div><div class="sr-val">Male / Female — English / Hindi (client's choice)</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">ANIMATIONS</div><div class="sr-div"></div><div class="sr-val">Distance badges, route map, title kinetics, logo reveal, lower thirds</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">EDITING</div><div class="sr-div"></div><div class="sr-val">Colour grade, music, transitions, motion graphics</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">DELIVERABLES</div><div class="sr-div"></div><div class="sr-val">4K Master &nbsp;+&nbsp; Instagram Reel &nbsp;+&nbsp; YouTube &nbsp;+&nbsp; WhatsApp</div></div>
+      <div class="sr"><div class="sr-dot"></div><div class="sr-label">DURATION</div><div class="sr-div"></div><div class="sr-val">Approximately 3.5 – 4 minutes final video</div></div>
+    </div>
+
+    <!-- PRICING -->
+    <div class="price-block">
+      <div class="price-left">
+        <div class="price-label">Total Investment</div>
+        <div class="price-amount"><span class="price-curr">₹</span>40,000</div>
+        <div class="price-note">All inclusive · One-time</div>
+      </div>
+      <div class="price-right">
+        <h4>EVERYTHING INCLUDED</h4>
+        <div class="price-includes">
+          <div class="pi">1–2 Day Full Shoot</div>
+          <div class="pi">Airport &amp; Railway Route</div>
+          <div class="pi">Professional Drone Aerial</div>
+          <div class="pi">Landmark Distance Overlays</div>
+          <div class="pi">Motion Graphics &amp; Animations</div>
+          <div class="pi">Colour Grading &amp; Music</div>
+          <div class="pi">Professional Voiceover</div>
+          <div class="pi">4K + Reel + YouTube + WhatsApp</div>
+        </div>
+        <div class="price-validity">Quote valid for 15 days &nbsp;·&nbsp; 50% advance to confirm &nbsp;·&nbsp; Balance on delivery</div>
+      </div>
+    </div>
+
+    <!-- WHY NSENTIAL -->
+    <div class="why-box">
+      <h3>WHY NSENTIAL MEDIA?</h3>
+      <div class="why-grid">
+        <div class="wi"><span>Specialists in real estate &amp; jewellery visual content</span></div>
+        <div class="wi"><span>Full-stack: shoot, edit, animate, voiceover — one team</span></div>
+        <div class="wi"><span>Bilingual (Hindi + English) creative direction</span></div>
+        <div class="wi"><span>Luxury aesthetics at competitive rates</span></div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta">
+      <h2>CONFIRM YOUR SHOOT — LET'S GET STARTED</h2>
+      <p>Share your preferred dates &amp; voiceover choice to lock in your slot.</p>
+      <div class="tl">Your Brand. Our Essential Touch.</div>
+    </div>
+  </div>
+
+  <div class="pg-footer">
+    <span>NSential Media — nsentialmedia.com</span>
+    <div class="fdots"><i></i><i></i><i></i></div>
+    <span>Page 5 of 5</span>
+  </div>
+</div>
+
+</body>
+</html>
